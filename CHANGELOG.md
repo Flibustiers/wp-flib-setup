@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0 — 04/12/2026
+
+- Flib'Consent installé d'office (`Flibustiers/wp-flib-consent`) : bandeau cookies maison conforme CNIL + Google Consent Mode v2.
+- tarteaucitron.io retiré de la liste des extensions (remplacé par Flib'Consent).
+- FLIB - Mondial Relay (`Flibustiers/wp-flib-mondial-relay`) proposé, décoché par défaut (sites WooCommerce uniquement).
+- Reprend l'étape « Mu-plugins » de la 2.2.0 (Flib Images WebP), jamais publiée seule.
+
 ## 2.2.0 — 25/11/2026
 
 - Nouvelle étape « Mu-plugins » : création du dossier `wp-content/mu-plugins` s'il n'existe pas et installation des mu-plugins maison depuis leur dernière release GitHub (seul le fichier principal est copié).

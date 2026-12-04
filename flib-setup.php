@@ -24,7 +24,7 @@
  * Dépôt : https://github.com/Flibustiers/wp-flib-setup — basé sur FLIB - WP Setup 1.0 (Clément GUEZOU).
  */
 
-const FLIB_SETUP_VERSION  = '2.2.0';
+const FLIB_SETUP_VERSION  = '2.3.0';
 const FLIB_SETUP_VALIDITY = 7200; // secondes après le dépôt du fichier
 const FLIB_SETUP_MAX_TRY  = 5;
 
@@ -83,6 +83,16 @@ function flib_setup_config()
                     'repo'    => 'Flibustiers/wp-flib-seo',
                     'default' => true,
                 ],
+                'flib-consent' => [
+                    'name'    => "Flib'Consent (bandeau cookies CNIL + Consent Mode v2)",
+                    'repo'    => 'Flibustiers/wp-flib-consent',
+                    'default' => true,
+                ],
+                'flib-mondial-relay' => [
+                    'name'    => 'FLIB - Mondial Relay (WooCommerce : point relais, étiquettes, suivi)',
+                    'repo'    => 'Flibustiers/wp-flib-mondial-relay',
+                    'default' => false,
+                ],
             ],
 
             // Extensions WordPress.org : slug = fin de l'URL https://wordpress.org/plugins/<slug>/
@@ -93,7 +103,6 @@ function flib_setup_config()
                 'advanced-custom-fields'                                => ['name' => 'Advanced Custom Fields (ACF)', 'default' => true],
                 'forminator'                                            => ['name' => 'Forminator', 'default' => true],
                 'matomo'                                                => ['name' => 'Matomo Analytics', 'default' => true],
-                'tarteaucitronjs'                                       => ['name' => 'tarteaucitron.io (bandeau cookies)', 'default' => true],
             ],
         ],
 
