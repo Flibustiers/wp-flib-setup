@@ -24,7 +24,7 @@
  * Dépôt : https://github.com/Flibustiers/wp-flib-setup — basé sur FLIB - WP Setup 1.0 (Clément GUEZOU).
  */
 
-const FLIB_SETUP_VERSION  = '2.3.0';
+const FLIB_SETUP_VERSION  = '2.4.0';
 const FLIB_SETUP_VALIDITY = 7200; // secondes après le dépôt du fichier
 const FLIB_SETUP_MAX_TRY  = 5;
 
@@ -113,6 +113,12 @@ function flib_setup_config()
                 'name'    => 'Flib Images WebP (conversion WebP à l\'envoi des images)',
                 'repo'    => 'Flibustiers/wp-flib-images-webp',
                 'file'    => 'flib-images-webp.php',
+                'default' => true,
+            ],
+            'flib-securite' => [
+                'name'    => 'Flib – Sécurité (XML-RPC, comptes, en-têtes et règles .htaccess)',
+                'repo'    => 'Flibustiers/wp-flib-securite',
+                'file'    => 'flib-securite.php',
                 'default' => true,
             ],
         ],
@@ -321,6 +327,12 @@ class Flib_Setup_WPConfig
                 $values[$match[1]] = stripslashes($match[2]);
             }
         }
+        // Constantes booléennes (DISALLOW_FILE_EDIT…).
+        if ('' !== $block && preg_match_all("/define\(\s*'([A-Z_]+)'\s*,\s*(true|false)\s*\)/i", $block, $m, PREG_SET_ORDER)) {
+            foreach ($m as $match) {
+                $values[$match[1]] = ('true' === strtolower($match[2]));
+            }
+        }
 
         return $values;
     }
@@ -328,7 +340,7 @@ class Flib_Setup_WPConfig
     /**
      * Écrit (ou remplace) le bloc avec les constantes données.
      *
-     * @param array<string, string> $constants Nom => valeur.
+     * @param array<string, string|bool> $constants Nom => valeur (texte ou booléen).
      * @return true|WP_Error
      */
     public static function write(array $constants)
@@ -393,7 +405,7 @@ class Flib_Setup_WPConfig
         // 3. Construit le bloc.
         $lines = [self::BEGIN . ' — généré automatiquement, ne pas modifier entre ces repères'];
         foreach ($constants as $name => $value) {
-            $lines[] = "define( '" . $name . "', " . var_export((string) $value, true) . ' );';
+            $lines[] = "define( '" . $name . "', " . (is_bool($value) ? ($value ? 'true' : 'false') : var_export((string) $value, true)) . ' );';
         }
         $lines[] = self::END;
         $block   = implode($eol, $lines) . $eol . $eol;
@@ -1075,6 +1087,11 @@ class Flib_Setup_Steps
             $changes[] = 'FLIB_GITHUB_TOKEN (mises à jour du thème et des extensions maison)';
         }
 
+        if ($this->opts['file_edit_off'] && true !== ($constants['DISALLOW_FILE_EDIT'] ?? null)) {
+            $constants['DISALLOW_FILE_EDIT'] = true;
+            $changes[] = 'DISALLOW_FILE_EDIT (éditeur de fichiers des thèmes et extensions désactivé dans l\'admin)';
+        }
+
         if (empty($changes)) {
             $this->log->ok('Rien à modifier.');
             return;
@@ -1699,6 +1716,17 @@ class Flib_Setup_Steps
             return;
         }
 
+        // Mu-plugin Flib – Sécurité en place : il gère lui-même les en-têtes et les règles de sécurité
+        // (bloc « Flib Securite », écrit au premier passage d'un administrateur dans l'admin).
+        if (file_exists(WPMU_PLUGIN_DIR . '/flib-securite.php')) {
+            if (file_exists($file) && is_writable($file)
+                && false !== strpos((string) file_get_contents($file), '# BEGIN FLIB en-tetes de securite')) {
+                insert_with_markers($file, 'FLIB en-tetes de securite', []);
+            }
+            $this->log->ok('En-têtes et règles de sécurité gérés par le mu-plugin Flib – Sécurité : bloc écrit au premier passage dans l\'admin.');
+            return;
+        }
+
         $rules = [
             '<IfModule mod_headers.c>',
             '    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS',
@@ -1963,7 +1991,8 @@ function flib_setup_form($url, $age)
         <label class="cb"><input type="checkbox" name="cleanup" value="1" checked> Supprimer le contenu par défaut (Bonjour tout le monde, page d'exemple, commentaire de démo)</label>
         <label class="cb"><input type="checkbox" name="pages" value="1" checked> Créer les pages : <?php echo $e(implode(', ', array_column($config['pages'], 'title'))); ?></label>
         <label class="cb"><input type="checkbox" name="menu" value="1" checked> Créer le menu principal</label>
-        <label class="cb"><input type="checkbox" name="security_headers" value="1" checked> Ajouter les en-têtes de sécurité dans .htaccess</label>
+        <label class="cb"><input type="checkbox" name="security_headers" value="1" checked> Ajouter les en-têtes de sécurité dans .htaccess (laissés au mu-plugin Flib – Sécurité s'il est installé)</label>
+        <label class="cb"><input type="checkbox" name="file_edit_off" value="1" checked> Désactiver l'éditeur de fichiers des thèmes et extensions (<code>DISALLOW_FILE_EDIT</code> dans wp-config.php)</label>
 
         <p><button type="submit">Lancer le setup</button></p>
     </form>
@@ -2039,6 +2068,7 @@ function flib_setup_read_options(array $config)
         'pages'            => $flag('pages'),
         'menu'             => $flag('menu'),
         'security_headers' => $flag('security_headers'),
+        'file_edit_off'    => $flag('file_edit_off'),
     ];
 }
 

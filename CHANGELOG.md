@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0 — 15/12/2026
+
+- Nouveau mu-plugin installé d'office : Flib – Sécurité (`Flibustiers/wp-flib-securite`) — XML-RPC coupé, énumération des comptes bloquée, version masquée, en-têtes de sécurité et bloc `.htaccess` (listing des dossiers, `readme.html`, sauvegardes `.sql` / `.bak` oubliées…). **Le jeton GitHub doit avoir accès à `wp-flib-securite`.**
+- Étape .htaccess : quand Flib – Sécurité est en place, le setup n'écrit plus son propre bloc d'en-têtes (le mu-plugin l'écrit au premier passage dans l'admin) et retire l'ancien s'il existe.
+- wp-config.php : `DISALLOW_FILE_EDIT` à `true` (case cochée par défaut). Le bloc FLIB WP SETUP accepte désormais les constantes booléennes.
+
 ## 2.3.0 — 04/12/2026
 
 - Flib'Consent installé d'office (`Flibustiers/wp-flib-consent`) : bandeau cookies maison conforme CNIL + Google Consent Mode v2.
