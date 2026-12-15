@@ -17,7 +17,7 @@ Le fichier fonctionne même si l'administration n'est pas encore accessible par 
 
 | Étape | Détail |
 |---|---|
-| wp-config.php | `WP_HOME` / `WP_SITEURL` = URL temporaire, `FLIB_GITHUB_TOKEN`. Bloc entre repères `BEGIN/END FLIB WP SETUP`, sauvegarde horodatée avant modification, anciennes définitions commentées. |
+| wp-config.php | `WP_HOME` / `WP_SITEURL` = URL temporaire, `FLIB_GITHUB_TOKEN`, `DISALLOW_FILE_EDIT` (éditeur de fichiers coupé dans l'admin). Bloc entre repères `BEGIN/END FLIB WP SETUP`, sauvegarde horodatée avant modification, anciennes définitions commentées. |
 | Identité | Nom du site, slogan vidé. |
 | Langue | Traductions fr_FR téléchargées, puis celles des extensions et du thème. |
 | Réglages | Fuseau Europe/Paris, formats de date, commentaires et pings fermés, 9 articles par page, inscriptions fermées, permaliens `/%postname%/`, indexation bloquée pendant le développement. |
@@ -25,9 +25,9 @@ Le fichier fonctionne même si l'administration n'est pas encore accessible par 
 | Pages | Accueil (page d'accueil statique), Contact, Mentions légales, Politique de confidentialité. |
 | Thème | flib-base (dernière release), thème enfant au nom du site copié depuis `theme/flib-enfant`, activation, suppression des autres thèmes. |
 | Extensions | Maison (releases GitHub) et WordPress.org, installées et activées. Hello Dolly et Akismet supprimés. |
-| Mu-plugins | Dossier `wp-content/mu-plugins` créé si absent ; mu-plugins maison copiés depuis leur dernière release GitHub (fichier principal seul) : Flib Images WebP (conversion WebP à l'envoi). Toujours actifs, sans mise à jour automatique. |
+| Mu-plugins | Dossier `wp-content/mu-plugins` créé si absent ; mu-plugins maison copiés depuis leur dernière release GitHub (fichier principal seul) : Flib Images WebP (conversion WebP à l'envoi), Flib – Sécurité (XML-RPC coupé, énumération des comptes bloquée, en-têtes de sécurité, listing des dossiers et fichiers sensibles bloqués dans le .htaccess). Toujours actifs, sans mise à jour automatique. |
 | Menu | « Menu principal » (Accueil, Contact) pour le bloc Navigation de l'en-tête flib-base. |
-| .htaccess | Règles de réécriture WordPress, en-têtes de sécurité (HSTS, nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy). |
+| .htaccess | Règles de réécriture WordPress. En-têtes de sécurité (HSTS, nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy) : laissés au mu-plugin Flib – Sécurité s'il est installé, sinon écrits par le setup. |
 | Favicon | Zip ou dossier : fichiers copiés à la racine, nom du site reporté dans le manifest, balises ajoutées par le mu-plugin `flib-favicon.php`. |
 
 ## Sécurité
@@ -60,7 +60,7 @@ Tout est en haut du fichier, dans `flib_setup_config()` :
 Le fichier téléchargé depuis la release **contient déjà le jeton** : rien à saisir dans le formulaire.
 Il est injecté par la GitHub Action à partir du secret de dépôt `FLIB_GITHUB_TOKEN` (Settings › Secrets and variables › Actions) ; il n'apparaît jamais dans le code versionné. Ne pas diffuser le fichier de la release hors de l'agence.
 
-Jeton attendu : *fine-grained*, propriétaire Flibustiers, *Only select repositories* : `flib-base` et les dépôts des extensions et mu-plugins maison (dont `wp-flib-images-webp`), permission *Contents : Read-only*. C'est le même que celui des mises à jour intégrées (`FLIB_GITHUB_TOKEN` des sites).
+Jeton attendu : *fine-grained*, propriétaire Flibustiers, *Only select repositories* : `flib-base` et les dépôts des extensions et mu-plugins maison (dont `wp-flib-images-webp` et `wp-flib-securite`), permission *Contents : Read-only*. C'est le même que celui des mises à jour intégrées (`FLIB_GITHUB_TOKEN` des sites).
 
 Après un renouvellement du jeton : mettre à jour le secret, puis Actions › « Contrôle et release » › *Run workflow* pour reconstruire le fichier de la release.
 
