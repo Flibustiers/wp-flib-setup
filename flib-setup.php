@@ -24,7 +24,7 @@
  * Dépôt : https://github.com/Flibustiers/wp-flib-setup — basé sur FLIB - WP Setup 1.0 (Clément GUEZOU).
  */
 
-const FLIB_SETUP_VERSION  = '2.4.0';
+const FLIB_SETUP_VERSION  = '2.5.0';
 const FLIB_SETUP_VALIDITY = 7200; // secondes après le dépôt du fichier
 const FLIB_SETUP_MAX_TRY  = 5;
 
@@ -119,6 +119,12 @@ function flib_setup_config()
                 'name'    => 'Flib – Sécurité (XML-RPC, comptes, en-têtes et règles .htaccess)',
                 'repo'    => 'Flibustiers/wp-flib-securite',
                 'file'    => 'flib-securite.php',
+                'default' => true,
+            ],
+            'flib-maintenance' => [
+                'name'    => 'Flib – Maintenance (page de maintenance aux couleurs du site, bouton dans la barre d\'admin)',
+                'repo'    => 'Flibustiers/wp-flib-maintenance',
+                'file'    => 'flib-maintenance.php',
                 'default' => true,
             ],
         ],
