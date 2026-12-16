@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.0 — 16/12/2026
+
+- Nouveau mu-plugin installé d'office : Flib – Maintenance (`Flibustiers/wp-flib-maintenance`) — page de maintenance aux couleurs du site (nom, logo, fond, message, lien vers l'agence), bouton « Maintenance » dans la barre d'admin, même page pendant les mises à jour de WordPress. Réglages dans Réglages › Maintenance. **Le jeton GitHub doit avoir accès à `wp-flib-maintenance`.**
+
 ## 2.4.0 — 15/12/2026
 
 - Nouveau mu-plugin installé d'office : Flib – Sécurité (`Flibustiers/wp-flib-securite`) — XML-RPC coupé, énumération des comptes bloquée, version masquée, en-têtes de sécurité et bloc `.htaccess` (listing des dossiers, `readme.html`, sauvegardes `.sql` / `.bak` oubliées…). **Le jeton GitHub doit avoir accès à `wp-flib-securite`.**
